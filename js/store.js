@@ -57,6 +57,7 @@ function freshState(){
       items: s.items.map(t => ({ id:uid(), t, status:'todo', note:'', at:0 }))
     })),
     containers: [],
+    rooms: [],                   // סריקות חדר: צילום לפני/אחרי + השלב שנוצר ממנו
     maybeBox: [],
     sale: [],
     sessions: [],
@@ -96,7 +97,7 @@ function migrate(o){
   base.plan.forEach(bs => {
     if (!out.plan.some(ps => ps.id === bs.id)) out.plan.push(bs);
   });
-  ['containers','maybeBox','sale','sessions','releaseLog'].forEach(k => {
+  ['containers','maybeBox','sale','sessions','releaseLog','rooms'].forEach(k => {
     if (!Array.isArray(out[k])) out[k] = [];
   });
   if (typeof out.log !== 'object' || !out.log) out.log = {};
@@ -295,7 +296,7 @@ async function importData(obj, mode){
 function mergeState(cur, inc){
   const out = JSON.parse(JSON.stringify(cur));
   const byId = (arr) => new Set(arr.map(x=>x.id));
-  ['containers','maybeBox','sale','sessions','releaseLog'].forEach(k => {
+  ['containers','maybeBox','sale','sessions','releaseLog','rooms'].forEach(k => {
     const have = byId(out[k]||[]);
     (inc[k]||[]).forEach(x => { if (!have.has(x.id)) out[k].push(x); });
   });

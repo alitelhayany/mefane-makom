@@ -63,7 +63,7 @@ function bar(pct, rose){
 /* ───────── ניווט ───────── */
 let route = 'home';
 let view  = {};          // מצב מקומי לכל מסך (לא נשמר)
-const TABS = { home:'home', plan:'plan', maybebox:'maybebox', wins:'wins' };
+const TABS = { home:'home', plan:'plan', scan:'plan', maybebox:'maybebox', wins:'wins' };
 
 let depth = 0;                 // כמה מסכים נכנסנו פנימה, כדי שחזרה לא תצא מהאפליקציה
 
@@ -526,6 +526,7 @@ SCREENS.plan = function(){
     h += '</div></details>';
   });
 
+  h += '<button class="btn ghost" style="margin:4px 0 14px" data-act="go" data-to="scan">לצלם חדר ולקבל חלוקה מדויקת</button>';
   h += '<details class="fold"><summary>להוסיף שלב<span class="fold-n">אזור חדש בבית</span></summary><div class="inner">'+
        '<label class="f"><span>שם השלב</span><input type="text" id="stname" placeholder="למשל: שלב שביעי · המרפסת"></label>'+
        '<button class="btn" data-act="stage-add">להוסיף</button></div></details>';
@@ -782,6 +783,130 @@ SCREENS.principles = function(){
   h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 };
+
+/* ===== סריקת חדר: צילום → חלוקה מדויקת ליחידות ===== */
+SCREENS.scan = function(){
+  let h = '<h1 class="h-page">סריקת חדר</h1>'+
+          '<p class="sub-page">'+esc(DATA.scanWhy)+'</p>';
+
+  /* שלב א — הצילום */
+  h += '<div class="card"><div class="card-k">שלב א · לצלם</div>'+
+    '<label class="f"><span>איזה חדר או פינה</span>'+
+    '<input type="text" id="rname" placeholder="למשל: חדר השינה שלנו" maxlength="60"></label>'+
+    '<button class="btn" data-act="room-add">לצלם ולשמור</button></div>';
+
+  /* שלב ב — הדבקת החלוקה */
+  const pv = view.scanPv;
+  h += '<div class="card"><div class="card-k">שלב ב · להדביק את החלוקה</div>'+
+    '<textarea id="scanin" placeholder="להדביק כאן את החלוקה שחזרה בטלגרם" style="min-height:120px">'+
+    esc(view.scanText||'')+'</textarea>'+
+    '<button class="btn ghost" style="margin-top:10px" data-act="scan-read">לראות מה ייכנס</button>';
+  if (pv){
+    if (!pv.items.length || !pv.title){
+      h += '<div class="warn" style="margin:14px 0 0">לא זיהיתי חלוקה בטקסט. צריך שורה שמתחילה ב"חדר:" ולפחות שורה אחת שמתחילה במקף.</div>';
+    } else {
+      h += '<div class="card tealish" style="margin:14px 0 0">'+
+        '<div class="card-k">ייכנס לתוכנית</div><h3>'+esc(pv.title)+'</h3>'+
+        '<div class="next-w" style="margin:0 0 10px">'+pv.items.length+' יחידות'+
+        (pv.exists?' · השלב כבר קיים, יתווספו רק היחידות החדשות':'')+'</div>'+
+        '<ol style="margin:0 0 14px;padding-inline-start:20px;color:var(--ink-2);font-size:16px;line-height:1.7">'+
+        pv.items.map(i => '<li>'+esc(i.t)+(i.note?'<div class="s">'+esc(i.note)+'</div>':'')+'</li>').join('')+
+        '</ol>'+
+        '<button class="btn" data-act="scan-apply">להוסיף לתוכנית</button>'+
+        '<button class="btn quiet" style="margin-top:10px" data-act="scan-clear">ביטול</button></div>';
+    }
+  }
+  h += '</div>';
+
+  /* הסריקות ששמרתי */
+  h += '<h2 class="h-page" style="font-size:19px;margin:26px 0 10px">הסריקות שלי</h2>';
+  if (!S.rooms.length){
+    h += '<div class="empty">עוד לא צילמת חדר. הצילום הראשון הוא גם תמונת ה"לפני" שלך.</div>';
+  } else {
+    S.rooms.slice().reverse().forEach(r => {
+      const ph = (r.photos||[]).concat(r.after||[]);
+      h += '<details class="fold"><summary>'+esc(r.t)+
+           '<span class="fold-n">'+ph.length+' צילומים</span></summary><div class="inner">'+
+        '<div class="photos">'+
+        (r.photos||[]).map(id => '<figure><img data-ph="'+id+'" alt=""><figcaption>לפני</figcaption></figure>').join('')+
+        (r.after||[]).map(id => '<figure><img data-ph="'+id+'" alt=""><figcaption>אחרי</figcaption></figure>').join('')+
+        '</div>'+
+        '<div class="card plain" style="margin:14px 0"><div class="card-k">מה לשלוח בטלגרם</div>'+
+        '<p style="color:var(--ink-2);margin:0 0 10px;font-size:16px">'+esc(DATA.scanRequestPrefix + r.t)+'</p>'+
+        '<button class="btn ghost sm" data-act="scan-copy" data-t="'+esc(DATA.scanRequestPrefix + r.t)+'">להעתיק את המשפט</button></div>'+
+        '<div class="btn-row"><button class="btn ghost sm" data-act="room-photo" data-id="'+r.id+'">עוד צילום לפני</button>'+
+        '<button class="btn ghost sm" data-act="room-after" data-id="'+r.id+'">צילום אחרי</button></div>'+
+        '<button class="btn quiet" data-act="room-del" data-id="'+r.id+'">מחיקת הסריקה</button>'+
+        '</div></details>';
+    });
+  }
+
+  h += '<details class="fold" style="margin-top:18px"><summary>איך מצלמים<span class="fold-n">ארבעה צעדים</span></summary><div class="inner">'+
+    '<ol style="margin:0;padding-inline-start:20px;color:var(--ink-2);line-height:1.8">'+
+    DATA.scanSteps.map(t => '<li>'+esc(t)+'</li>').join('')+'</ol></div></details>';
+  h += '<details class="fold"><summary>איך נראית החלוקה<span class="fold-n">הפורמט</span></summary><div class="inner">'+
+    '<p style="color:var(--ink-2)">'+esc(DATA.scanFormatHelp)+'</p>'+
+    '<pre style="white-space:pre-wrap;background:var(--line-2);border-radius:var(--r-s);padding:14px;'+
+    'font-size:14.5px;line-height:1.7;margin:0;color:var(--ink-2)">'+esc(DATA.scanSample)+'</pre>'+
+    '</div></details>';
+
+  h += '<div class="quote">הצילומים נשמרים במכשיר בלבד. האפליקציה לא שולחת אותם לשום מקום — השליחה בטלגרם היא שלך ובידיים שלך.</div>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
+  return h;
+};
+
+/* קורא חלוקה שהודבקה. פורמט: שורת "חדר:" + שורות שמתחילות במקף, הערה אחרי | */
+function parseScan(txt){
+  const lines = String(txt||'').split(/\r?\n/);
+  let title = '';
+  const items = [];
+  for (const raw of lines){
+    const line = raw.replace(/‏|‎/g,'').trim();
+    if (!line) continue;
+    const mt = line.match(/^#{0,4}\s*(?:\*\*)?\s*חדר\s*[:：]\s*(.+?)\s*(?:\*\*)?$/);
+    if (mt){ if (!title) title = mt[1].trim(); continue; }
+    const mi = line.match(/^(?:[-–—•*·]|\d{1,2}[.)])\s+(.+)$/);
+    if (!mi) continue;
+    let body = mi[1].replace(/\*\*/g,'').trim();
+    let note = '';
+    const cut = body.indexOf('|');
+    if (cut > -1){ note = body.slice(cut+1).trim(); body = body.slice(0,cut).trim(); }
+    if (!body) continue;
+    items.push({ t: body.slice(0,120), note: note.slice(0,160) });
+    if (items.length >= 60) break;
+  }
+  return { title: title.slice(0,80), items };
+}
+
+function applyScan(pv){
+  if (!pv || !pv.title || !pv.items.length) return null;
+  let st = S.plan.find(x => x.title === pv.title);
+  if (!st){ st = { id:uid(), title:pv.title, items:[] }; S.plan.push(st); }
+  let added = 0;
+  pv.items.forEach(it => {
+    if (st.items.some(x => x.t === it.t)) return;
+    st.items.push({ id:uid(), t:it.t, status:'todo', note:it.note||'', at:0 });
+    added++;
+  });
+  const room = S.rooms.find(r => r.t === pv.title);
+  if (room) room.stageId = st.id;
+  save();
+  return { st, added, skipped: pv.items.length - added };
+}
+
+async function copyText(t){
+  try {
+    if (navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(t); return true; }
+  } catch(e){}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position='fixed'; ta.style.right='-9999px';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch(e){ return false; }
+}
 
 /* ===== גיבוי ופרטיות ===== */
 SCREENS.backup = function(){
@@ -1169,6 +1294,59 @@ document.addEventListener('click', async (ev) => {
       } break; }
 
     /* קופסת ההתלבטות */
+    /* ───── סריקת חדר ───── */
+    case 'room-add': {
+      const el = $('#rname');
+      const nm = (el ? el.value : '').trim();
+      if (!nm){ toast('קודם שם לחדר, ואז מצלמים.'); if (el) el.focus(); break; }
+      pickPhoto(id => {
+        S.rooms.push({ id:uid(), t:nm.slice(0,60), photos:[id], after:[], stageId:'', at:Date.now() });
+        save(); view.scanPv = null; render();
+        toast('נשמר. עכשיו לשלוח לי את הצילום בטלגרם עם המשפט שבסריקה.');
+      });
+      break;
+    }
+    case 'room-photo': case 'room-after': {
+      const r = S.rooms.find(x => x.id === D.id);
+      if (!r) break;
+      const k = (act === 'room-after') ? 'after' : 'photos';
+      pickPhoto(id => { if (!Array.isArray(r[k])) r[k] = []; r[k].push(id); save(); render(); });
+      break;
+    }
+    case 'room-del': {
+      const i = S.rooms.findIndex(x => x.id === D.id);
+      if (i < 0) break;
+      if (!confirm('למחוק את הסריקה ואת הצילומים שלה? היחידות שכבר נכנסו לתוכנית יישארו.')) break;
+      const r = S.rooms[i];
+      (r.photos||[]).concat(r.after||[]).forEach(id => { photoDel(id).catch(()=>{}); });
+      S.rooms.splice(i,1); save(); render();
+      break;
+    }
+    case 'scan-copy': {
+      const ok = await copyText(D.t || '');
+      toast(ok ? 'הועתק. אפשר להדביק בטלגרם.' : 'ההעתקה לא עבדה. אפשר לסמן את המשפט ולהעתיק ידנית.');
+      break;
+    }
+    case 'scan-read': {
+      const el = $('#scanin');
+      view.scanText = el ? el.value : '';
+      const pv = parseScan(view.scanText);
+      pv.exists = !!S.plan.find(x => x.title === pv.title);
+      view.scanPv = pv;
+      render();
+      break;
+    }
+    case 'scan-clear': view.scanPv = null; render(); break;
+    case 'scan-apply': {
+      const res = applyScan(view.scanPv);
+      if (!res){ toast('אין מה להוסיף.'); break; }
+      view.scanPv = null; view.scanText = '';
+      go('plan', { open: res.st.id });
+      toast(res.added + ' יחידות נכנסו ל"' + res.st.title + '"' +
+            (res.skipped ? ' · ' + res.skipped + ' כבר היו שם' : ''));
+      break;
+    }
+
     case 'mb-season': {
       const el = $('#mdate'); if (el) el.value = addMonths(null, Number(D.m));
       $$('[data-act="mb-season"]').forEach(x => x.setAttribute('aria-pressed', String(x===b)));
