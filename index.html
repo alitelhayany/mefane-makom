@@ -20,8 +20,11 @@
 <body>
 
 <header class="topbar" id="topbar">
-  <button class="topbar-more" data-act="sheet-open" aria-label="עוד">
-    <span class="dots" aria-hidden="true"></span>
+  <button class="topbar-back" id="backbtn" data-act="back" aria-label="חזרה" hidden>
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+         stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 12h14M13 5l7 7-7 7"/>
+    </svg>
   </button>
   <div class="topbar-title">מפנה מקום<span class="topbar-sub">1% ביום</span></div>
   <button class="hard-btn" data-act="go" data-to="release" aria-label="קשה לי לשחרר">קשה לי לשחרר</button>
@@ -34,6 +37,7 @@
   <button data-act="go" data-to="plan"    class="tab" data-tab="plan"><span class="ti" aria-hidden="true">▤</span><span>תוכנית</span></button>
   <button data-act="go" data-to="maybebox" class="tab" data-tab="maybebox"><span class="ti" aria-hidden="true">◫</span><span>התלבטות</span></button>
   <button data-act="go" data-to="wins"    class="tab" data-tab="wins"><span class="ti" aria-hidden="true">✦</span><span>הצלחות</span></button>
+  <button data-act="sheet-open"           class="tab" data-tab="more"><span class="ti" aria-hidden="true">⋯</span><span>עוד</span></button>
 </nav>
 
 <div class="sheet-back" id="sheet-back" hidden></div>

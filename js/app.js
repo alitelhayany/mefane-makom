@@ -65,16 +65,34 @@ let route = 'home';
 let view  = {};          // מצב מקומי לכל מסך (לא נשמר)
 const TABS = { home:'home', plan:'plan', maybebox:'maybebox', wins:'wins' };
 
-function go(to, opts){
+let depth = 0;                 // כמה מסכים נכנסנו פנימה, כדי שחזרה לא תצא מהאפליקציה
+
+function go(to, opts, replace){
+  if (!SCREENS[to]) to = 'home';
   route = to; view = opts || {};
   sheetClose();
-  if (location.hash !== '#/'+to) history.replaceState(null,'','#/'+to);
+  const st = { route, view, depth: replace ? depth : depth+1 };
+  if (replace) history.replaceState(st, '', '#/'+to);
+  else { history.pushState(st, '', '#/'+to); depth++; }
   render();
   window.scrollTo(0,0);
 }
-window.addEventListener('hashchange', () => {
-  const t = (location.hash||'').replace('#/','') || 'home';
-  if (t !== route && SCREENS[t]) { route = t; view = {}; render(); }
+function goBack(){
+  if (!$('#sheet').hidden){ sheetClose(); return; }
+  if (depth > 0) history.back();
+  else go('home', {}, true);
+}
+window.addEventListener('popstate', (e) => {
+  const st = e.state;
+  if (st && st.route && SCREENS[st.route]){
+    route = st.route; view = st.view || {}; depth = st.depth || 0;
+  } else {
+    const t = (location.hash||'').replace('#/','') || 'home';
+    route = SCREENS[t] ? t : 'home'; view = {}; depth = 0;
+  }
+  sheetClose();
+  render();
+  window.scrollTo(0,0);
 });
 
 /* ───────── מנוע התצוגה ───────── */
@@ -82,6 +100,7 @@ function render(){
   const f = SCREENS[route] || SCREENS.home;
   $('#app').innerHTML = '<div class="scr">' + f() + '</div>';
   $$('.tab').forEach(b => b.setAttribute('aria-current', String(TABS[route] === b.dataset.tab)));
+  $('#backbtn').hidden = (route === 'home');
   hydratePhotos($('#app'));
   if (S.active && (S.active.phase==='prep'||S.active.phase==='work'||S.active.phase==='close')) paintClock();
   if (view.focus){ const el = $('#'+view.focus); if (el) el.focus(); }
@@ -218,7 +237,7 @@ function sessionNew(){
        '<div class="next-w">'+routeBreak(view.route||30)+'</div>'+
        '<button class="btn" data-act="sess-create" data-stage="'+(nx?nx.st.id:'')+'" data-item="'+(nx?nx.it.id:'')+'">לרשימת ההכנה</button>'+
        '</div>';
-  h += '<button class="btn quiet" data-act="go" data-to="home">חזרה</button>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 }
 function routeBreak(min){
@@ -405,7 +424,7 @@ SCREENS.containers = function(){
        '<label class="f"><span>כמה פריטים או יחידות נכנסים</span><input type="number" id="cc" min="1" value="1" inputmode="numeric"></label>'+
        '<label class="f"><span>הערה (לא חייבת)</span><input type="text" id="cnote" placeholder=""></label>'+
        '<button class="btn" data-act="cont-add">להוסיף מכל</button></div></details>';
-  h += '<button class="btn quiet" data-act="go" data-to="home">חזרה</button>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 };
 
@@ -450,7 +469,7 @@ SCREENS.maybebox = function(){
            '<button class="link" data-act="mb-del" data-id="'+m.id+'">מחיקה</button></div>').join('')+
          '</div></details>';
   }
-  h += '<button class="btn quiet" data-act="go" data-to="home">חזרה</button>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 };
 function mbRow(m){
@@ -533,7 +552,7 @@ SCREENS.five = function(){
        '<div class="next-w">חמש דקות, טיימר אמיתי, ואז עוצרות.</div>'+
        '<button class="btn" data-act="five-start" data-task="'+esc(task)+'">להתחיל</button>'+
        '<div class="linkrow" style="margin:14px 0 0"><button class="link" data-act="five-other">משימה אחרת</button></div></div>';
-  h += '<button class="btn quiet" data-act="go" data-to="home">חזרה</button>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 };
 
@@ -642,7 +661,7 @@ SCREENS.habits = function(){
         '<span class="tag">אחרי '+x.unlock+' יחידות</span></div>').join('')+
       '<div class="next-w" style="margin:12px 0 0">סיימת עד כה '+done+' יחידות עבודה.</div></div></details>';
   }
-  h += '<button class="btn quiet" data-act="go" data-to="home">חזרה</button>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 };
 
@@ -681,7 +700,7 @@ SCREENS.sale = function(){
       hist.slice().reverse().map(s => '<div class="row"><div class="grow"><div class="t">'+esc(s.name)+'</div>'+
         '<div class="s">'+(s.status==='sold'?'נמכר':esc(s.outcome))+'</div></div></div>').join('')+'</div></details>';
   }
-  h += '<button class="btn quiet" data-act="go" data-to="home">חזרה</button>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 };
 
@@ -730,7 +749,7 @@ SCREENS.reminders = function(){
   h += '<div class="warn">מה חשוב לדעת: אייפון מאפשר לאפליקציות כמו זו להתריע בזמן אמת בעיקר כשהיא פתוחה או פעילה ברקע. '+
        'לכן התזכורת תמיד גם מחכה לך כהודעה בראש המסך הראשי בפתיחה הבאה. '+
        'אם את רוצה צליל בשעה קבועה בכל יום בלי תלות באפליקציה, כדאי להוסיף במקביל תזכורת קבועה באפליקציית התזכורות של האייפון.</div>';
-  h += '<button class="btn quiet" data-act="go" data-to="home">חזרה</button>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 };
 
@@ -747,7 +766,7 @@ SCREENS.anchors = function(){
     '<button class="link" data-act="anchor-hide" data-id="'+a.id+'">'+(a.hidden?'להציג':'להסתיר')+'</button>'+
     (a.custom?'<button class="link" data-act="anchor-del" data-id="'+a.id+'">מחיקה</button>':'')+
     '</div>').join('')+'</div>';
-  h += '<button class="btn quiet" data-act="go" data-to="home">חזרה</button>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 };
 
@@ -760,7 +779,7 @@ SCREENS.principles = function(){
     '<p style="margin:0 0 .85em;padding-right:14px;position:relative;line-height:1.55">'+
     '<span style="position:absolute;right:0;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--teal)"></span>'+
     esc(p)+'</p>').join('')+'</div>';
-  h += '<button class="btn quiet" data-act="go" data-to="home">חזרה</button>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 };
 
@@ -785,7 +804,7 @@ SCREENS.backup = function(){
   h += '<details class="fold"><summary>מחיקת כל הנתונים<span class="fold-n">זהירות</span></summary><div class="inner">'+
     '<p style="color:var(--ink-2)">מוחק את כל ההתקדמות, התמונות והרשימות מהמכשיר. אין דרך לשחזר בלי קובץ גיבוי.</p>'+
     '<button class="btn rose" data-act="wipe">למחוק הכול</button></div></details>';
-  h += '<button class="btn quiet" data-act="go" data-to="home">חזרה</button>';
+  h += '<button class="btn quiet" data-act="back">חזרה</button>';
   return h;
 };
 
@@ -980,7 +999,7 @@ document.addEventListener('click', async (ev) => {
       if (D.ban){ banDismiss(D.ban); go(D.goto); }
       else go(D.to);
       break;
-    case 'back': history.length>1 ? go('home') : go('home'); break;
+    case 'back': goBack(); break;
     case 'ban-x': banDismiss(D.id); render(); break;
     case 'sheet-open': sheetOpen(); break;
     case 'sheet-close': sheetClose(); break;
@@ -1315,6 +1334,7 @@ function boot(){
     if (S.active) route = 'session';
     else if (S.five && !S.five.done && S.five.endsAt > Date.now()) route = 'five';
   }
+  history.replaceState({ route, view:{}, depth:0 }, '', '#/'+route);
   render();
   startTick();
   reminderSweep();

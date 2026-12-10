@@ -2,7 +2,7 @@
    תפקידו אחד: שהאפליקציה תיפתח ותעבוד גם בלי אינטרנט.
    אין כאן שליחה של נתונים לשום מקום. */
 
-const V = 'mefane-makom-v1';
+const V = 'mefane-makom-v2';
 const SHELL = [
   './',
   './index.html',
