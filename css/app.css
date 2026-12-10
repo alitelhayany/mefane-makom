@@ -9,30 +9,30 @@
 }
 
 :root{
-  --cream:#FBF8F4;
-  --cream-2:#FFFDFA;
+  --cream:#FEFDFC;
+  --cream-2:#FFFFFF;
   --paper:#FFFFFF;
 
-  --rose:#C0867F;
-  --rose-deep:#A96F68;
-  --rose-soft:#E6CFCB;
-  --rose-tint:#F7EEEC;
+  --rose:#C78C85;
+  --rose-deep:#B0756E;
+  --rose-soft:#EFDCD8;
+  --rose-tint:#FDF6F4;
 
-  --teal:#6E9B96;
-  --teal-deep:#547B77;
-  --teal-soft:#C9DCD9;
-  --teal-tint:#EDF4F3;
+  --teal:#7BAAA4;
+  --teal-deep:#5C8884;
+  --teal-soft:#D5E6E3;
+  --teal-tint:#F4FAF9;
 
   --ink:#3B3A36;
   --ink-2:#605C55;
-  --grey:#8C877F;
-  --line:#E9E2D9;
-  --line-2:#F1EBE3;
+  --grey:#908B83;
+  --line:#EEE8E1;
+  --line-2:#F6F2EC;
 
   --r-s:14px; --r-m:20px; --r-l:26px; --r-xl:34px;
   --sp:18px;
-  --shadow:0 2px 14px rgba(90,80,70,.06);
-  --shadow-2:0 6px 26px rgba(90,80,70,.10);
+  --shadow:0 2px 12px rgba(120,110,100,.045);
+  --shadow-2:0 6px 22px rgba(120,110,100,.075);
   --top:58px;
   --fonts:"AssistantLocal",-apple-system,BlinkMacSystemFont,"SF Hebrew","Segoe UI",Arial,sans-serif;
 }
@@ -63,7 +63,7 @@ a{color:var(--teal-deep)}
   height:calc(var(--top) + env(safe-area-inset-top));
   padding:env(safe-area-inset-top) 14px 0 14px;
   display:flex; align-items:center; gap:10px;
-  background:rgba(251,248,244,.92);
+  background:rgba(255,254,253,.94);
   backdrop-filter:saturate(140%) blur(12px);
   -webkit-backdrop-filter:saturate(140%) blur(12px);
   border-bottom:1px solid var(--line-2);
@@ -110,7 +110,7 @@ a{color:var(--teal-deep)}
 .card h3{font-size:19px;font-weight:500;margin-bottom:6px}
 
 .anchor{
-  background:linear-gradient(180deg,var(--teal-tint),var(--cream-2));
+  background:linear-gradient(180deg,#F2FAF9,#FFFFFF);
   border:1px solid var(--teal-soft); border-radius:var(--r-l);
   padding:22px 20px; margin-bottom:18px; text-align:center;
 }
@@ -275,7 +275,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--teal-soft);outli
 /* ───────── טאבים ───────── */
 .tabbar{
   position:fixed;inset:auto 0 0 0;z-index:40;
-  display:flex;background:rgba(251,248,244,.95);
+  display:flex;background:rgba(255,254,253,.96);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-top:1px solid var(--line-2);
   padding-bottom:env(safe-area-inset-bottom);
