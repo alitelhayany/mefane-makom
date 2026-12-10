@@ -798,22 +798,26 @@ SCREENS.scan = function(){
   /* שלב ב — הדבקת החלוקה */
   const pv = view.scanPv;
   h += '<div class="card"><div class="card-k">שלב ב · להדביק את החלוקה</div>'+
-    '<textarea id="scanin" placeholder="להדביק כאן את החלוקה שחזרה בטלגרם" style="min-height:120px">'+
+    '<textarea id="scanin" placeholder="להדביק כאן את החלוקה שחזרה בטלגרם. אפשר כמה חדרים ביחד." style="min-height:120px">'+
     esc(view.scanText||'')+'</textarea>'+
     '<button class="btn ghost" style="margin-top:10px" data-act="scan-read">לראות מה ייכנס</button>';
   if (pv){
-    if (!pv.items.length || !pv.title){
-      h += '<div class="warn" style="margin:14px 0 0">לא זיהיתי חלוקה בטקסט. צריך שורה שמתחילה ב"חדר:" ולפחות שורה אחת שמתחילה במקף.</div>';
+    if (!pv.length){
+      h += '<div class="warn" style="margin:14px 0 0">לא זיהיתי חלוקה בטקסט. צריך שורה שמתחילה ב"חדר:" ואחריה לפחות שורה אחת שמתחילה במקף.</div>';
     } else {
-      h += '<div class="card tealish" style="margin:14px 0 0">'+
-        '<div class="card-k">ייכנס לתוכנית</div><h3>'+esc(pv.title)+'</h3>'+
-        '<div class="next-w" style="margin:0 0 10px">'+pv.items.length+' יחידות'+
-        (pv.exists?' · השלב כבר קיים, יתווספו רק היחידות החדשות':'')+'</div>'+
-        '<ol style="margin:0 0 14px;padding-inline-start:20px;color:var(--ink-2);font-size:16px;line-height:1.7">'+
-        pv.items.map(i => '<li>'+esc(i.t)+(i.note?'<div class="s">'+esc(i.note)+'</div>':'')+'</li>').join('')+
-        '</ol>'+
-        '<button class="btn" data-act="scan-apply">להוסיף לתוכנית</button>'+
-        '<button class="btn quiet" style="margin-top:10px" data-act="scan-clear">ביטול</button></div>';
+      pv.forEach(b => {
+        h += '<div class="card tealish" style="margin:14px 0 0">'+
+          '<div class="card-k">ייכנס לתוכנית</div><h3>'+esc(b.title)+'</h3>'+
+          '<div class="next-w" style="margin:0 0 10px">'+b.fresh+' יחידות חדשות'+
+          (b.exists ? ' · השלב כבר קיים, '+(b.items.length-b.fresh)+' כבר בפנים' : '')+'</div>'+
+          '<ol style="margin:0;padding-inline-start:20px;color:var(--ink-2);font-size:16px;line-height:1.7">'+
+          b.items.map(i => '<li>'+esc(i.t)+(i.note?'<div class="s">'+esc(i.note)+'</div>':'')+'</li>').join('')+
+          '</ol></div>';
+      });
+      const tot = pv.reduce((n,b) => n + b.fresh, 0);
+      h += '<button class="btn" style="margin-top:14px" data-act="scan-apply">'+
+           'להוסיף '+tot+' יחידות לתוכנית</button>'+
+           '<button class="btn quiet" style="margin-top:10px" data-act="scan-clear">ביטול</button>';
     }
   }
   h += '</div>';
@@ -855,16 +859,22 @@ SCREENS.scan = function(){
   return h;
 };
 
-/* קורא חלוקה שהודבקה. פורמט: שורת "חדר:" + שורות שמתחילות במקף, הערה אחרי | */
+/* קורא חלוקה שהודבקה. כל שורת "חדר:" פותחת בלוק חדש, אז אפשר כמה חדרים בהדבקה אחת.
+   שורה שמתחילה במקף, בתבליט או במספור = יחידה. מה שאחרי | = הערה. */
 function parseScan(txt){
   const lines = String(txt||'').split(/\r?\n/);
-  let title = '';
-  const items = [];
+  const blocks = [];
+  let cur = null;
   for (const raw of lines){
     const line = raw.replace(/‏|‎/g,'').trim();
     if (!line) continue;
     const mt = line.match(/^#{0,4}\s*(?:\*\*)?\s*חדר\s*[:：]\s*(.+?)\s*(?:\*\*)?$/);
-    if (mt){ if (!title) title = mt[1].trim(); continue; }
+    if (mt){
+      cur = { title: mt[1].trim().slice(0,80), items: [] };
+      blocks.push(cur);
+      continue;
+    }
+    if (!cur) continue;
     const mi = line.match(/^(?:[-–—•*·]|\d{1,2}[.)])\s+(.+)$/);
     if (!mi) continue;
     let body = mi[1].replace(/\*\*/g,'').trim();
@@ -872,26 +882,39 @@ function parseScan(txt){
     const cut = body.indexOf('|');
     if (cut > -1){ note = body.slice(cut+1).trim(); body = body.slice(0,cut).trim(); }
     if (!body) continue;
-    items.push({ t: body.slice(0,120), note: note.slice(0,160) });
-    if (items.length >= 60) break;
+    if (cur.items.length >= 60) continue;
+    cur.items.push({ t: body.slice(0,120), note: note.slice(0,160) });
   }
-  return { title: title.slice(0,80), items };
+  return blocks.filter(b => b.title && b.items.length).slice(0,8);
 }
 
-function applyScan(pv){
-  if (!pv || !pv.title || !pv.items.length) return null;
-  let st = S.plan.find(x => x.title === pv.title);
-  if (!st){ st = { id:uid(), title:pv.title, items:[] }; S.plan.push(st); }
-  let added = 0;
-  pv.items.forEach(it => {
-    if (st.items.some(x => x.t === it.t)) return;
-    st.items.push({ id:uid(), t:it.t, status:'todo', note:it.note||'', at:0 });
-    added++;
+/* מסמן לכל בלוק אם השלב כבר קיים וכמה יחידות באמת חדשות */
+function markScan(blocks){
+  blocks.forEach(b => {
+    const st = S.plan.find(x => x.title === b.title);
+    b.exists = !!st;
+    b.fresh = st ? b.items.filter(i => !st.items.some(x => x.t === i.t)).length : b.items.length;
   });
-  const room = S.rooms.find(r => r.t === pv.title);
-  if (room) room.stageId = st.id;
+  return blocks;
+}
+
+function applyScan(blocks){
+  if (!blocks || !blocks.length) return null;
+  let added = 0, skipped = 0, stages = 0, first = null;
+  blocks.forEach(b => {
+    let st = S.plan.find(x => x.title === b.title);
+    if (!st){ st = { id:uid(), title:b.title, items:[] }; S.plan.push(st); stages++; }
+    if (!first) first = st;
+    b.items.forEach(it => {
+      if (st.items.some(x => x.t === it.t)){ skipped++; return; }
+      st.items.push({ id:uid(), t:it.t, status:'todo', note:it.note||'', at:0 });
+      added++;
+    });
+    const room = S.rooms.find(r => r.t === b.title);
+    if (room) room.stageId = st.id;
+  });
   save();
-  return { st, added, skipped: pv.items.length - added };
+  return { first, added, skipped, stages };
 }
 
 async function copyText(t){
@@ -1330,9 +1353,7 @@ document.addEventListener('click', async (ev) => {
     case 'scan-read': {
       const el = $('#scanin');
       view.scanText = el ? el.value : '';
-      const pv = parseScan(view.scanText);
-      pv.exists = !!S.plan.find(x => x.title === pv.title);
-      view.scanPv = pv;
+      view.scanPv = markScan(parseScan(view.scanText));
       render();
       break;
     }
@@ -1341,8 +1362,9 @@ document.addEventListener('click', async (ev) => {
       const res = applyScan(view.scanPv);
       if (!res){ toast('אין מה להוסיף.'); break; }
       view.scanPv = null; view.scanText = '';
-      go('plan', { open: res.st.id });
-      toast(res.added + ' יחידות נכנסו ל"' + res.st.title + '"' +
+      go('plan', { open: res.first.id });
+      toast(res.added + ' יחידות נכנסו' +
+            (res.stages > 1 ? ' ב-' + res.stages + ' שלבים' : ' ל"' + res.first.title + '"') +
             (res.skipped ? ' · ' + res.skipped + ' כבר היו שם' : ''));
       break;
     }
