@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>מפנה מקום · 1% ביום</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="description" content="מפנה מקום - אחוז אחד ביום. אפליקציה אישית לפינוי חפצים, סדר בר קיימא והרגלים.">
+<meta name="theme-color" content="#FBF8F4">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="מפנה מקום">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <button class="topbar-more" data-act="sheet-open" aria-label="עוד">
+    <span class="dots" aria-hidden="true"></span>
+  </button>
+  <div class="topbar-title">מפנה מקום<span class="topbar-sub">1% ביום</span></div>
+  <button class="hard-btn" data-act="go" data-to="release" aria-label="קשה לי לשחרר">קשה לי לשחרר</button>
+</header>
+
+<main id="app" class="screen-wrap" role="main" aria-live="polite"></main>
+
+<nav class="tabbar" id="tabbar" role="navigation">
+  <button data-act="go" data-to="home"    class="tab" data-tab="home"><span class="ti" aria-hidden="true">●</span><span>הבית שלי</span></button>
+  <button data-act="go" data-to="plan"    class="tab" data-tab="plan"><span class="ti" aria-hidden="true">▤</span><span>תוכנית</span></button>
+  <button data-act="go" data-to="maybebox" class="tab" data-tab="maybebox"><span class="ti" aria-hidden="true">◫</span><span>התלבטות</span></button>
+  <button data-act="go" data-to="wins"    class="tab" data-tab="wins"><span class="ti" aria-hidden="true">✦</span><span>הצלחות</span></button>
+</nav>
+
+<div class="sheet-back" id="sheet-back" hidden></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-label="עוד">
+  <div class="sheet-grip"></div>
+  <h2 class="sheet-h">עוד באפליקציה</h2>
+  <div class="sheet-list">
+    <button data-act="go" data-to="containers">עקרון המכל<small>כמה מקום הקצבתי לכל קטגוריה</small></button>
+    <button data-act="go" data-to="five">יש לי רק 5 דקות<small>משימה אחת קטנה</small></button>
+    <button data-act="go" data-to="habits">שומרת על מה שהשגתי<small>הרגלים יומיים ושבועיים</small></button>
+    <button data-act="go" data-to="sale">אזור המכירה<small>עד חמישה פריטים</small></button>
+    <button data-act="go" data-to="reminders">תזכורות וליווי<small>שעה, נוסח, התראות</small></button>
+    <button data-act="go" data-to="anchors">משפטי העוגן שלי<small>לערוך ולהוסיף</small></button>
+    <button data-act="go" data-to="principles">העקרונות שלי<small>על מה התהליך הזה עומד</small></button>
+    <button data-act="go" data-to="backup">גיבוי, ייצוא ופרטיות<small>הנתונים שלי</small></button>
+  </div>
+  <button class="sheet-close" data-act="sheet-close">סגירה</button>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
