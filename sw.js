@@ -2,7 +2,7 @@
    תפקידו אחד: שהאפליקציה תיפתח ותעבוד גם בלי אינטרנט.
    אין כאן שליחה של נתונים לשום מקום. */
 
-const V = 'mefane-makom-v10';
+const V = 'mefane-makom-v11';
 const SHELL = [
   './',
   './index.html',
@@ -49,6 +49,23 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
+  /* קוד האפליקציה (js/css/manifest) — רשת קודם, מטמון רק כשאין רשת.
+     ככה עדכון מגיע מיד, והאפליקציה עדיין עובדת אופליין. */
+  const isCode = /\.(?:js|css|webmanifest)$/.test(url.pathname);
+  if (isCode){
+    e.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok && res.type === 'basic'){
+          const copy = res.clone();
+          caches.open(V).then(c => c.put(req, copy)).catch(()=>{});
+        }
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  /* גופנים, אייקונים ושאר הנכסים הכבדים — מטמון קודם. */
   e.respondWith(
     caches.match(req).then(hit => {
       if (hit) return hit;

@@ -1605,12 +1605,12 @@ function reminderSweep(){
 
 /* ───────── עלייה ───────── */
 function boot(){
-  const t = (location.hash||'').replace('#/','');
-  route = SCREENS[t] ? t : 'home';
-  if (route === 'home'){
-    if (S.active) route = 'session';
-    else if (S.five && !S.five.done && S.five.endsAt > Date.now()) route = 'five';
-  }
+  /* תמיד נפתחות בבית. יחידה שמחכה או טיימר שרץ מופיעים ככרטיס בבית,
+     כדי שהאפליקציה לא תיפתח כל פעם על אותו מסך תקוע. */
+  route = 'home'; view = {}; depth = 0;
+  /* חריג אחד: טיימר שבאמת רץ. יחידה שרק מחכה להתחלה נשארת ככרטיס בבית. */
+  const a = S.active;
+  if (a && (a.phase==='prep' || a.phase==='work' || a.phase==='close')) route = 'session';
   history.replaceState({ route, view:{}, depth:0 }, '', '#/'+route);
   render();
   startTick();
@@ -1623,7 +1623,13 @@ function boot(){
 
   if ('serviceWorker' in navigator){
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(()=>{});
+      navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).then(reg => {
+        /* בודקות עדכון בכל פתיחה ובכל חזרה לאפליקציה, אחרת גרסה מותקנת
+           ממשיכה להגיש לנצח את הקוד הישן מהמטמון. */
+        const look = () => { try { reg.update(); } catch(e){} };
+        look();
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+      }).catch(()=>{});
     });
   }
 }
