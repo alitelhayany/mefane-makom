@@ -146,12 +146,80 @@ function banDismiss(id){
   save();
 }
 
+/* ───────── לוח הקיצורים בבית ─────────
+   כל מה שהיה קבור בגלריית "עוד" יושב כאן, בסגנון הכפתורים של מרכז הפיקוד:
+   כרטיס לבן, כותרת, שורת הסבר, ותג מספר רק כשבאמת מחכה משהו. */
+function hubHTML(){
+  const st   = planStats();
+  const t0   = today();
+  const mb   = S.maybeBox.filter(m => m.status === 'in');
+  const mbDue= mb.filter(m => m.reviewAt && m.reviewAt <= t0).length;
+  const sale = S.sale.filter(s => s.status === 'open');
+  const saleLate = sale.filter(s => s.publishBy && s.publishBy < t0).length;
+  const hDaily = DATA.habits.filter(h => h.freq === 'daily' && habitUnlocked(h));
+  const hOpen  = hDaily.filter(h => !habitChecked(h)).length;
+  const full   = S.containers.filter(c => c.capacity && c.used >= c.capacity).length;
+  const rooms  = S.rooms.length;
+  const rel    = S.wins.released || 0;
+
+  const b  = (n, calm) => n ? '<span class="bdg'+(calm?' calm':'')+'">'+n+'</span>' : '';
+  const it = (to, cls, title, sub, bdg) =>
+    '<button class="'+cls+'" data-act="go" data-to="'+to+'">'+
+    '<div class="ht">'+title+(bdg||'')+'</div><div class="hs">'+sub+'</div></button>';
+
+  let h = '<div class="hub-h"><h2>הכול כאן</h2><span>בלחיצה אחת, בלי לחפש</span></div>';
+  h += '<div class="hub">';
+
+  // תוכנית הפינוי ברוחב מלא, עם מד ההתקדמות בתוכה
+  h += '<button class="wide plan-hub" data-act="go" data-to="plan">'+
+       '<div class="meter-top"><span class="ht">תוכנית הפינוי</span>'+
+       '<span class="meter-n">'+st.pct+'%</span></div>'+bar(st.pct)+
+       '<div class="hs">'+st.done+' מתוך '+st.total+' יחידות עבודה'+
+       (st.doing ? (' · '+st.doing+' בתהליך') : '')+'</div></button>';
+
+  h += it('scan', 'cool', 'סריקת חדר',
+          rooms ? ('נסרקו '+rooms+' חדרים · להוסיף עוד') : 'צילום ← חלוקה מדויקת ליחידות',
+          b(rooms, true));
+
+  h += it('maybebox', '', 'קופסת ההתלבטות',
+          mb.length ? (mb.length+' חפצים שומרים מקום'+(mbDue ? (' · '+mbDue+' לבדיקה') : ''))
+                    : 'מה שעוד לא הוכרע מחכה כאן',
+          b(mbDue));
+
+  h += it('containers', '', 'עקרון המכל',
+          S.containers.length ? (S.containers.length+' מכלים'+(full ? (' · '+full+' מלאים') : ''))
+                              : 'כמה מקום הקצבתי לכל קטגוריה',
+          b(full));
+
+  h += it('habits', '', 'שומרת על מה שהשגתי',
+          hDaily.length ? (hOpen ? (hOpen+' הרגלים מחכים להיום') : 'הכול מסומן להיום')
+                        : 'ייפתחו לפי מה שכבר פונה',
+          b(hOpen, true));
+
+  h += it('wins', '', 'ההצלחות שלי',
+          rel ? ('שוחררו '+rel+' חפצים מהבית') : 'מה כבר שוחרר, נתרם ויצא מהבית',
+          b(rel, true));
+
+  h += it('sale', '', 'אזור המכירה',
+          sale.length ? (sale.length+' מתוך 5 פריטים'+(saleLate ? ' · עבר התאריך' : ''))
+                      : 'עד חמישה פריטים, עם תאריך יעד',
+          b(saleLate));
+
+  h += it('anchors', '', 'משפטי העוגן שלי',
+          'מה שאני אומרת לעצמי כשקשה', '');
+
+  h += it('reminders', '', 'תזכורות וליווי',
+          'שעה, נוסח והתראות', '');
+
+  h += '</div>';
+  return h;
+}
+
 /* ───────── המסכים ───────── */
 const SCREENS = {};
 
 /* ===== 1 · הבית שלי ===== */
 SCREENS.home = function(){
-  const st = planStats();
   const d  = logDay();
   const a  = anchorOfDay();
   const nx = nextTask();
@@ -196,19 +264,14 @@ SCREENS.home = function(){
        '<button class="btn rose" data-act="go" data-to="release">קשה לי לשחרר</button>'+
        '<button class="btn ghost" data-act="go" data-to="five">יש לי רק 5 דקות</button></div>';
 
+  h += hubHTML();
+
   if (!d.closed && !S.active)
     h += '<button class="btn quiet" data-act="day-done" style="margin-bottom:22px">סיימתי להיום</button>';
 
-  h += '<div class="card"><div class="meter"><div class="meter-top">'+
-       '<span class="card-k" style="margin:0">תוכנית הפינוי</span>'+
-       '<span class="meter-n">'+st.pct+'%</span></div>'+bar(st.pct)+
-       '<div class="next-w" style="margin:10px 0 0">'+st.done+' מתוך '+st.total+' יחידות עבודה'+
-       (st.doing?(' · '+st.doing+' בתהליך'):'')+'</div></div></div>';
-
   h += '<div class="linkrow">'+
-       '<button class="link" data-act="go" data-to="plan">תוכנית הפינוי</button>'+
-       '<button class="link" data-act="go" data-to="maybebox">קופסת ההתלבטות</button>'+
-       '<button class="link" data-act="go" data-to="wins">ההצלחות שלי</button></div>';
+       '<button class="link" data-act="go" data-to="principles">העקרונות שלי</button>'+
+       '<button class="link" data-act="go" data-to="backup">גיבוי ופרטיות</button></div>';
 
   h += '<div class="quote">'+esc(DATA.central)+'</div>';
   return h;

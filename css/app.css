@@ -1,8 +1,25 @@
 /* מפנה מקום · 1% ביום — מערכת העיצוב
-   הפלטה של alitland.com: ורוד קורל #EF7C8E · טורקיז #41C8C8 · טקסט חם #4A4743.
-   הגוונים העמוקים קיימים רק כדי שטקסט לבן ייקרא עליהם — אותו גוון, כהה יותר.
-   עיקרון: גירוי חזותי מינימלי, פעולה מרכזית אחת במסך, מרווחים נדיבים. */
+   הפלטה הועתקה ממרכז הפיקוד (outputs/documents/_merkaz_template.html, 12.12.2026):
+   סייג׳-טורקיז #86BDB6 · אפרסק #F2BFA4 · רקע #FDFDFB · טקסט #3C3A35 · גופן Fredoka.
+   הגופן יושב מקומית ב-assets/fonts כדי שהאפליקציה לא תבצע אף בקשת רשת.
+   הגוון הכהה #3C6A63 (גם הוא מהפלטה של מרכז הפיקוד) משמש לטקסט, כדי שייקרא על לבן.
+   עיקרון: גירוי חזותי מינימלי, פעולה מרכזית אחת בראש המסך, מרווחים נדיבים. */
 
+@font-face{
+  font-family:"Fredoka";
+  src:url("../assets/fonts/Fredoka-400.ttf") format("truetype");
+  font-weight:400; font-display:swap;
+}
+@font-face{
+  font-family:"Fredoka";
+  src:url("../assets/fonts/Fredoka-500.ttf") format("truetype");
+  font-weight:500; font-display:swap;
+}
+@font-face{
+  font-family:"Fredoka";
+  src:url("../assets/fonts/Fredoka-600.ttf") format("truetype");
+  font-weight:600; font-display:swap;
+}
 @font-face{
   font-family:"AssistantLocal";
   src:url("../assets/fonts/Assistant.ttf") format("truetype");
@@ -10,35 +27,42 @@
 }
 
 :root{
-  --cream:#FCEAED;
+  /* רקעים */
+  --cream:#FDFDFB;
   --cream-2:#FFFFFF;
   --paper:#FFFFFF;
+  --surface:#F2F7F6;
 
-  --rose:#EF7C8E;
-  --rose-deep:#CC4459;
-  --rose-soft:#FBD2D9;
-  --rose-tint:#FDF5F5;
-  --rose-press:#B03A4D;
+  /* הסייג׳-טורקיז של מרכז הפיקוד — צבע הפעולה */
+  --primary:#86BDB6;
+  --primary-press:#6FA8A1;
+  --teal:#A6D5CE;
+  --teal-deep:#3C6A63;       /* טקסט, לינקים ותוויות — אותו גוון, קריא על לבן */
+  --teal-soft:#C4E0DB;
+  --teal-tint:#F2F8F7;
+  --teal-press:#5E968F;
 
-  --teal:#41C8C8;
-  --teal-deep:#0B8080;
-  --teal-soft:#B9E9E9;
-  --teal-tint:#EDFAFA;
-  --teal-press:#076868;
+  /* האפרסק החם של מרכז הפיקוד */
+  --rose:#F2BFA4;
+  --rose-deep:#5C4032;       /* הטקסט שיושב על האפרסק */
+  --rose-soft:#F6D9CB;
+  --rose-tint:#FBF3F1;
+  --rose-press:#E8A985;
 
-  --ink:#332F2A;
-  --ink-2:#4A4743;
-  --grey:#78726B;
-  --line:#FFFFFF;
-  --line-2:#FAE6EA;
-  --line-c:#F5D8DE;          /* קו של פקדים: שמנת ורדרד, נראה גם על כרטיס לבן */
+  /* טקסט וקווים */
+  --ink:#3C3A35;
+  --ink-2:#55514A;
+  --grey:#6F6A62;
+  --line:#E4EDEB;
+  --line-2:#EFF4F3;
+  --line-c:#E4EDEB;
 
-  --r-s:14px; --r-m:20px; --r-l:26px; --r-xl:34px;
+  --r-s:12px; --r-m:18px; --r-l:18px; --r-xl:22px;
   --sp:18px;
-  --shadow:0 3px 14px rgba(190,95,115,.11);
-  --shadow-2:0 8px 26px rgba(190,95,115,.15);
+  --shadow:0 1px 2px rgba(60,58,53,.04), 0 8px 24px -12px rgba(60,58,53,.10);
+  --shadow-2:0 2px 4px rgba(60,58,53,.05), 0 14px 34px -14px rgba(60,58,53,.16);
   --top:58px;
-  --fonts:"AssistantLocal",-apple-system,BlinkMacSystemFont,"SF Hebrew","Segoe UI",Arial,sans-serif;
+  --fonts:"Fredoka","AssistantLocal",-apple-system,BlinkMacSystemFont,"SF Hebrew","Segoe UI",Arial,sans-serif;
 }
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -67,10 +91,10 @@ a{color:var(--teal-deep)}
   height:calc(var(--top) + env(safe-area-inset-top));
   padding:env(safe-area-inset-top) 14px 0 14px;
   display:flex; align-items:center; gap:10px;
-  background:rgba(253,237,240,.90);
+  background:rgba(253,253,251,.94);
   backdrop-filter:saturate(140%) blur(12px);
   -webkit-backdrop-filter:saturate(140%) blur(12px);
-  border-bottom:1px solid rgba(215,140,160,.20);
+  border-bottom:1px solid var(--line);
 }
 .topbar-title{font-size:16px;font-weight:500;color:var(--ink);display:flex;align-items:baseline;gap:7px;flex:1}
 .topbar-sub{font-size:12.5px;color:var(--grey);font-weight:400}
@@ -96,14 +120,14 @@ a{color:var(--teal-deep)}
 .hard-btn:active{background:var(--rose-soft)}
 
 /* ───────── מסכים ───────── */
-.screen-wrap{max-width:560px;margin:0 auto;padding:22px 16px 10px}
+.screen-wrap{max-width:560px;margin:0 auto;padding:16px 16px 10px}
 .scr{animation:rise .26s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.scr{animation:none}}
 
-.hello{font-size:26px;font-weight:300;letter-spacing:-.4px;margin:4px 0 2px}
+.hello{font-size:23px;font-weight:400;letter-spacing:-.3px;margin:0 0 1px}
 .hello b{font-weight:500}
-.today{color:var(--grey);font-size:14.5px;margin-bottom:20px}
+.today{color:var(--grey);font-size:14px;margin-bottom:14px}
 
 .h-page{font-size:23px;font-weight:400;margin:2px 0 4px;letter-spacing:-.3px}
 .sub-page{color:var(--grey);font-size:15px;margin:0 0 20px;line-height:1.55}
@@ -114,39 +138,39 @@ a{color:var(--teal-deep)}
   border-radius:var(--r-l); padding:20px; margin-bottom:16px;
   box-shadow:var(--shadow);
 }
-.card.plain{box-shadow:none;background:transparent;border-style:dashed;border-color:#F3D6DC}
+.card.plain{box-shadow:none;background:transparent;border-style:dashed;border-color:var(--teal-soft)}
 .card.tealish{background:var(--teal-tint);border-color:var(--teal-soft)}
 .card.rosish{background:var(--rose-tint);border-color:var(--rose-soft)}
 .card-k{font-size:13px;color:var(--grey);letter-spacing:.3px;margin-bottom:8px}
 .card h3{font-size:19px;font-weight:500;margin-bottom:6px}
 
 .anchor{
-  background:linear-gradient(180deg,#E4F8F8,#FFFFFF);
+  background:linear-gradient(180deg,var(--teal-tint),#FFFFFF);
   border:1px solid var(--teal-soft); border-radius:var(--r-l);
-  padding:22px 20px; margin-bottom:18px; text-align:center;
+  padding:17px 18px; margin-bottom:14px; text-align:center;
 }
-.anchor p{font-size:19px;line-height:1.55;font-weight:400;color:var(--ink);margin:0}
-.anchor .again{margin-top:12px;color:var(--teal-deep);font-size:14px;border-bottom:1px solid var(--teal-soft);padding-bottom:1px}
+.anchor p{font-size:17.5px;line-height:1.55;font-weight:400;color:var(--ink);margin:0}
+.anchor .again{margin-top:9px;color:var(--teal-deep);font-size:14px;border-bottom:1px solid var(--teal-soft);padding-bottom:1px}
 
-.next-card{background:var(--cream-2);border:1px solid var(--line);border-radius:var(--r-xl);padding:24px 20px;margin-bottom:16px;box-shadow:var(--shadow-2)}
+.next-card{background:var(--cream-2);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px;margin-bottom:14px;box-shadow:var(--shadow-2)}
 .next-k{font-size:13px;color:var(--teal-deep);letter-spacing:.4px;margin-bottom:10px}
-.next-t{font-size:25px;font-weight:400;line-height:1.3;letter-spacing:-.4px;margin-bottom:4px}
-.next-w{color:var(--grey);font-size:14.5px;margin-bottom:20px}
+.next-t{font-size:24px;font-weight:400;line-height:1.3;letter-spacing:-.4px;margin-bottom:4px}
+.next-w{color:var(--grey);font-size:14.5px;margin-bottom:17px}
 
 /* ───────── כפתורים ───────── */
 .btn{
   display:flex;align-items:center;justify-content:center;gap:8px;
   width:100%; min-height:58px; padding:16px 20px;
   border-radius:var(--r-m); font-size:18px; font-weight:500;
-  background:var(--teal-deep); color:#fff; box-shadow:0 2px 10px rgba(11,128,128,.26);
+  background:var(--primary); color:#fff; box-shadow:0 2px 10px rgba(134,189,182,.30);
   transition:transform .12s ease, background .12s ease;
 }
-.btn:active{transform:scale(.985);background:var(--teal-press)}
-.btn.rose{background:var(--rose-deep);box-shadow:0 2px 10px rgba(204,68,89,.26)}
+.btn:active{transform:scale(.985);background:var(--primary-press)}
+.btn.rose{background:var(--rose);color:var(--rose-deep);box-shadow:0 2px 10px rgba(242,191,164,.34)}
 .btn.rose:active{background:var(--rose-press)}
 .btn.ghost{background:var(--cream-2);color:var(--ink);border:1px solid var(--line-c);box-shadow:none;font-weight:400}
 .btn.ghost:active{background:var(--line-2)}
-.btn.quiet{background:transparent;color:var(--ink-2);box-shadow:none;border:1px dashed #EFC9D1;font-weight:400;min-height:50px;font-size:16px}
+.btn.quiet{background:transparent;color:var(--ink-2);box-shadow:none;border:1px dashed var(--teal-soft);font-weight:400;min-height:50px;font-size:16px}
 .btn.sm{min-height:46px;font-size:16px;padding:10px 16px;border-radius:var(--r-s)}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .btn-row{display:flex;gap:10px;margin-bottom:12px}
@@ -159,15 +183,15 @@ a{color:var(--teal-deep)}
   padding:9px 15px;border-radius:999px;border:1px solid var(--line-c);
   background:var(--cream-2);font-size:15px;color:var(--ink-2);
 }
-.pill[aria-pressed="true"]{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
-.pill.rose[aria-pressed="true"]{background:var(--rose-deep);border-color:var(--rose-deep)}
+.pill[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.pill.rose[aria-pressed="true"]{background:var(--rose);border-color:var(--rose);color:var(--rose-deep)}
 
 /* ───────── מד התקדמות ───────── */
 .meter{margin:0 0 6px}
 .meter-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
-.meter-n{font-size:22px;font-weight:400;color:var(--teal-deep)}
+.meter-n{font-size:22px;font-weight:400;color:var(--teal-deep);direction:ltr;unicode-bidi:isolate}
 .bar{height:9px;border-radius:999px;background:var(--line-2);overflow:hidden}
-.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--teal-soft));transition:width .5s ease}
+.bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--teal-soft));transition:width .5s ease}
 .bar.rose>i{background:linear-gradient(90deg,var(--rose),var(--rose-soft))}
 .bar.tiny{height:6px}
 
@@ -185,7 +209,7 @@ a{color:var(--teal-deep)}
   display:grid;place-items:center;font-size:14px;color:transparent;margin-top:1px;
 }
 .check[aria-checked="true"]{background:var(--teal-tint);border-color:var(--teal-soft);color:var(--ink-2)}
-.check[aria-checked="true"] .box{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+.check[aria-checked="true"] .box{background:var(--primary);border-color:var(--primary);color:#fff}
 .check[aria-checked="true"] .lbl{text-decoration:line-through;text-decoration-color:var(--teal-soft)}
 .check .lbl{flex:1}
 
@@ -197,7 +221,7 @@ a{color:var(--teal-deep)}
 .tag{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--line-2);color:var(--ink-2);white-space:nowrap}
 .tag.doing{background:var(--rose-tint);color:var(--rose-deep)}
 .tag.done{background:var(--teal-tint);color:var(--teal-deep)}
-.tag.ready{background:var(--teal-deep);color:#fff}
+.tag.ready{background:var(--primary);color:#fff}
 
 details.fold{border:1px solid var(--line);border-radius:var(--r-m);background:var(--cream-2);margin-bottom:12px;overflow:hidden}
 details.fold>summary{
@@ -223,7 +247,7 @@ details.fold>.inner{padding:2px 18px 18px}
 .ring{display:flex;gap:6px;justify-content:center;margin:16px 0 22px}
 .ring i{height:5px;border-radius:999px;background:var(--line-2);flex:1;max-width:90px;overflow:hidden;position:relative}
 .ring i.on{background:var(--teal-soft)}
-.ring i.cur::after{content:"";position:absolute;inset:0 0 0 auto;width:var(--p,0%);background:var(--teal);border-radius:999px;transition:width .4s linear}
+.ring i.cur::after{content:"";position:absolute;inset:0 0 0 auto;width:var(--p,0%);background:var(--primary);border-radius:999px;transition:width .4s linear}
 .big-note{
   background:var(--rose-tint);border:1px solid var(--rose-soft);color:var(--rose-deep);
   border-radius:var(--r-m);padding:18px;text-align:center;font-size:18px;line-height:1.5;margin-bottom:16px;
@@ -248,9 +272,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--teal-soft);outli
 .stepper b{min-width:44px;text-align:center;font-weight:500;font-size:19px}
 .switch{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line-2)}
 .switch:last-of-type{border-bottom:0}
-.switch .sw{flex:0 0 52px;width:52px;height:31px;border-radius:999px;background:#EED3D8;position:relative;transition:background .2s}
+.switch .sw{flex:0 0 52px;width:52px;height:31px;border-radius:999px;background:#DCE7E4;position:relative;transition:background .2s}
 .switch .sw::after{content:"";position:absolute;top:3px;right:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .2s}
-.switch[aria-checked="true"] .sw{background:var(--teal)}
+.switch[aria-checked="true"] .sw{background:var(--primary)}
 .switch[aria-checked="true"] .sw::after{transform:translateX(-21px)}
 
 /* ───────── לוחות מספרים ───────── */
@@ -268,7 +292,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--teal-soft);outli
 
 .days{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;direction:ltr;justify-content:flex-end}
 .days i{width:14px;height:14px;border-radius:4px;background:var(--line-2);display:block}
-.days i.on{background:var(--teal)}
+.days i.on{background:var(--primary)}
 .days i.some{background:var(--teal-soft)}
 
 .photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -278,15 +302,51 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--teal-soft);outli
 .shot{display:flex;gap:10px;align-items:center;margin-bottom:12px}
 .shot img{width:62px;height:78px;object-fit:cover;border-radius:10px;background:var(--line-2)}
 
-.empty{text-align:center;color:var(--grey);font-size:15.5px;padding:26px 10px;border:1px dashed #F3D6DC;border-radius:var(--r-m);line-height:1.6}
+.empty{text-align:center;color:var(--grey);font-size:15.5px;padding:26px 10px;border:1px dashed var(--teal-soft);border-radius:var(--r-m);line-height:1.6}
 .hr{height:1px;background:var(--line-2);margin:22px 0;border:0}
 .quote{color:var(--grey);font-size:15px;text-align:center;line-height:1.6;padding:8px 10px 26px}
 .warn{background:#FFF8EE;border:1px solid #F0E0C8;color:#7A6338;border-radius:var(--r-s);padding:13px 15px;font-size:14.5px;line-height:1.55;margin-bottom:14px}
 
+
+/* ───────── לוח הקיצורים בבית (בסגנון מרכז הפיקוד) ───────── */
+.hub-h{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px;flex-wrap:wrap}
+.hub-h h2{font-size:18px;font-weight:500}
+.hub-h span{color:var(--grey);font-size:13.5px}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.hub button{
+  position:relative;
+  background:var(--cream-2);border:1px solid var(--line);border-radius:var(--r-m);
+  box-shadow:var(--shadow);padding:15px 15px 14px;display:block;width:100%;
+  transition:transform .12s ease, background .12s ease;
+}
+.hub button:active{transform:scale(.985);background:var(--teal-tint)}
+.hub .ht{font-size:16.5px;font-weight:500;color:var(--ink);line-height:1.35;
+  padding-inline-end:30px}
+.hub .hs{font-size:13px;color:var(--grey);line-height:1.45;margin-top:3px}
+.hub .bdg{
+  position:absolute;top:13px;inset-inline-start:13px;
+  background:var(--rose);color:var(--rose-deep);border-radius:999px;
+  font-size:12px;font-weight:600;padding:1px 8px;line-height:1.7;
+  direction:ltr;unicode-bidi:isolate;
+}
+/* תוכנית הפינוי — כרטיס רחב עם מד ההתקדמות בתוכו */
+.hub .plan-hub{grid-column:1 / -1;padding:16px 17px 15px}
+.hub .plan-hub .meter-top{margin-bottom:9px}
+.hub .plan-hub .ht{padding-inline-end:0}
+.hub .plan-hub .hs{margin-top:9px}
+.hub .bdg.calm{background:var(--teal-soft);color:var(--teal-deep)}
+.hub button.warm{background:var(--rose-tint);border-color:var(--rose-soft)}
+.hub button.warm:active{background:var(--rose-soft)}
+.hub button.warm .ht{color:var(--rose-deep)}
+.hub button.cool{background:var(--teal-tint);border-color:var(--teal-soft)}
+.hub button.cool:active{background:var(--teal-soft)}
+.hub button.wide{grid-column:1 / -1}
+@media (max-width:359px){ .hub{grid-template-columns:1fr} }
+
 /* ───────── טאבים ───────── */
 .tabbar{
   position:fixed;inset:auto 0 0 0;z-index:40;
-  display:flex;background:rgba(253,237,240,.92);
+  display:flex;background:rgba(253,253,251,.94);
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   border-top:1px solid var(--line-2);
   padding-bottom:env(safe-area-inset-bottom);
@@ -308,7 +368,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--teal-soft);outli
   max-height:86vh;overflow:auto;
 }
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
-.sheet-grip{width:42px;height:4px;border-radius:999px;background:#ECCDD4;margin:4px auto 14px}
+.sheet-grip{width:42px;height:4px;border-radius:999px;background:#D7E4E1;margin:4px auto 14px}
 .sheet-h{font-size:17px;font-weight:500;margin-bottom:12px;color:var(--ink-2)}
 .sheet-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .sheet-list button{
