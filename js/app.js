@@ -856,7 +856,21 @@ SCREENS.scan = function(){
   h += '<div class="card"><div class="card-k">שלב א · לצלם</div>'+
     '<label class="f"><span>איזה חדר או פינה</span>'+
     '<input type="text" id="rname" placeholder="למשל: חדר השינה שלנו" maxlength="60"></label>'+
-    '<button class="btn" data-act="room-add">לצלם ולשמור</button></div>';
+    '<button class="btn" data-act="room-add">לצלם ולשמור</button>';
+
+  /* המשפט לשליחה - גלוי כאן, בלי לפתוח כלום */
+  if (!S.rooms.length){
+    h += '<p class="s" style="margin:12px 0 0">אחרי השמירה יופיע כאן המשפט המדויק לשליחה בטלגרם, עם כפתור העתקה.</p>';
+  } else {
+    const last = S.rooms[S.rooms.length-1];
+    const sent = DATA.scanRequestPrefix + last.t;
+    h += '<div class="card plain" style="margin:14px 0 0"><div class="card-k">המשפט לשליחה בטלגרם</div>'+
+      '<p style="color:var(--ink-1);margin:0 0 10px;font-size:17px">'+esc(sent)+'</p>'+
+      '<button class="btn ghost sm" data-act="scan-copy" data-t="'+esc(sent)+'">להעתיק את המשפט</button>'+
+      (S.rooms.length>1 ? '<p class="s" style="margin:10px 0 0">המשפט של כל חדר אחר נמצא בכרטיס שלו ב"הסריקות שלי".</p>' : '')+
+      '</div>';
+  }
+  h += '</div>';
 
   /* שלב ב — הדבקת החלוקה */
   const pv = view.scanPv;
@@ -1388,7 +1402,7 @@ document.addEventListener('click', async (ev) => {
       pickPhoto(id => {
         S.rooms.push({ id:uid(), t:nm.slice(0,60), photos:[id], after:[], stageId:'', at:Date.now() });
         save(); view.scanPv = null; render();
-        toast('נשמר. עכשיו לשלוח לי את הצילום בטלגרם עם המשפט שבסריקה.');
+        toast('נשמר. עכשיו לשלוח לי את הצילום בטלגרם עם המשפט שמופיע בשלב א.');
       });
       break;
     }
